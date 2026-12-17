@@ -74,7 +74,7 @@ export function parseQuizSourceParam(param: string | null): QuizSource {
 }
 
 export function buildQuizHref(
-  route: '/identification' | '/matching' | '/weak-spots',
+  route: '/identification' | '/matching' | '/weak-spots' | '/flashcards',
   options?: {
     modules?: ModuleScope;
     type?: MatchFilterType;

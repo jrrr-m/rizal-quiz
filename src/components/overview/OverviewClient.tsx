@@ -46,6 +46,7 @@ export function OverviewClient() {
     modules: scope,
     type: matchType,
   });
+  const flashcardsHref = buildQuizHref('/flashcards', { modules: scope });
   const weakIdHref = buildQuizHref('/identification', {
     modules: scope,
     source: 'weak',
@@ -66,7 +67,7 @@ export function OverviewClient() {
           Life and works of Jose Rizal
         </h1>
         <p className="mt-3 max-w-[60ch] text-ink-secondary text-[15px] leading-6">
-          All {TOTAL_ITEM_COUNT} exam items from your notes across{' '}
+          All {TOTAL_ITEM_COUNT} exam items across{' '}
           {getModuleNamesSummary(MODULES)} — practiced in full without question
           caps.
         </p>
@@ -187,14 +188,52 @@ export function OverviewClient() {
               </div>
             </section>
           </StaggerItem>
+
+          <StaggerItem index={2}>
+            <section
+              aria-labelledby="overview-flashcards-heading"
+              className="bg-surface border border-line rounded-lg p-5 sm:p-6 shadow-card"
+            >
+              <div className="flex items-baseline justify-between gap-3 flex-wrap mb-2">
+                <h2
+                  id="overview-flashcards-heading"
+                  className="text-[20px] leading-[1.3] font-medium text-ink m-0"
+                >
+                  Flashcards
+                </h2>
+                <span className="folio-meta">
+                  {idItems.length} card{idItems.length === 1 ? '' : 's'}
+                </span>
+              </div>
+              <p className="text-ink-secondary mb-5">
+                Flip through every item at your own pace — clue on the front,
+                answer on the back. Review only; it does not affect your
+                coverage or weak spots.
+              </p>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Link
+                  href={flashcardsHref}
+                  aria-disabled={idItems.length === 0}
+                  className={getButtonClasses(
+                    'secondary',
+                    'md',
+                    idItems.length === 0 ? 'pointer-events-none opacity-45' : ''
+                  )}
+                >
+                  <span>Start flashcards</span>
+                  <ArrowRightIcon />
+                </Link>
+              </div>
+            </section>
+          </StaggerItem>
         </div>
 
         <div className="flex flex-col gap-4">
-          <StaggerItem index={2}>
+          <StaggerItem index={3}>
             <StudyLedgerCard />
           </StaggerItem>
 
-          <StaggerItem index={3}>
+          <StaggerItem index={4}>
             <section
               aria-labelledby="overview-weak-heading"
               className="bg-surface border border-line rounded-lg p-5 sm:p-6 shadow-card"

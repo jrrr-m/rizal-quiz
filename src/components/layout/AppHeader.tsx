@@ -24,6 +24,7 @@ export function AppHeader() {
   const weakCount = hydrated ? summary.weakSpotCount : 0;
 
   const isOverview = pathname === '/';
+  const isFlashcards = pathname === '/flashcards';
   const isWeakSpots = pathname === '/weak-spots';
   const isCoverage = pathname === '/coverage';
 
@@ -61,6 +62,10 @@ export function AppHeader() {
         >
           <Link href="/" className={navLinkClass(isOverview)}>
             Overview
+          </Link>
+
+          <Link href="/flashcards" className={navLinkClass(isFlashcards)}>
+            Flashcards
           </Link>
 
           <Link href="/weak-spots" className={navLinkClass(isWeakSpots)}>
