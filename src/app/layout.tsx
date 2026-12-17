@@ -4,6 +4,7 @@ import { IBM_Plex_Mono, Instrument_Sans, Newsreader } from 'next/font/google';
 import React from 'react';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { AppProviders } from '@/components/layout/AppProviders';
+import { Footer } from '@/components/layout/Footer';
 import { MotionProvider, PageTransition } from '@/components/ui/MotionPrimitives';
 import { getModuleRangeLabel } from '@/data/modules';
 import './globals.css';
@@ -57,13 +58,14 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-bg text-ink font-sans antialiased">
+      <body className="min-h-screen flex flex-col bg-bg text-ink font-sans antialiased">
         <AppProviders>
           <MotionProvider>
             <AppHeader />
-            <main className="mx-auto w-full max-w-[1240px] pt-6 sm:pt-8 safe-px safe-pb">
+            <main className="flex-1 mx-auto w-full max-w-[1240px] pt-6 sm:pt-8 safe-px pb-12 sm:pb-16">
               <PageTransition>{children}</PageTransition>
             </main>
+            <Footer />
           </MotionProvider>
         </AppProviders>
       </body>
