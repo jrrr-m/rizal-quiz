@@ -1,4 +1,4 @@
-// Tailwind CSS configuration mapping the archival rag-paper and espresso-charcoal theme tokens.
+// Tailwind CSS configuration mapping the archival rag-paper/espresso-charcoal theme tokens and animation keyframes.
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
@@ -46,6 +46,35 @@ const config: Config = {
       boxShadow: {
         card: 'var(--shadow-sm)',
         float: 'var(--shadow-float)',
+      },
+      transitionTimingFunction: {
+        ink: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+      keyframes: {
+        shimmer: {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(100%)' },
+        },
+        pulseGood: {
+          '0%': { boxShadow: '0 0 0 0 rgba(31, 107, 69, 0.25)' },
+          '70%': { boxShadow: '0 0 0 8px rgba(31, 107, 69, 0)' },
+          '100%': { boxShadow: '0 0 0 0 rgba(31, 107, 69, 0)' },
+        },
+        checkDraw: {
+          '0%': { strokeDashoffset: '28' },
+          '100%': { strokeDashoffset: '0' },
+        },
+        paperFall: {
+          '0%': { opacity: '0', transform: 'translateY(-12px) rotate(0deg)' },
+          '20%': { opacity: '0.85' },
+          '100%': { opacity: '0', transform: 'translateY(42px) rotate(140deg)' },
+        },
+      },
+      animation: {
+        shimmer: 'shimmer 1.4s infinite linear',
+        'pulse-good': 'pulseGood 600ms cubic-bezier(0.22, 1, 0.36, 1)',
+        'check-draw': 'checkDraw 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'paper-fall': 'paperFall 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
       },
     },
   },

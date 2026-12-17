@@ -1,4 +1,4 @@
-// Client context provider managing localStorage progress, cross-tab sync, and flash-free theme resolution.
+// Client context provider managing localStorage progress, cross-tab sync, theme, and motion preferences.
 'use client';
 
 import React, {
@@ -22,22 +22,36 @@ export interface AppContextValue {
   progress: ProgressState;
   effectiveTheme: ThemeMode;
   hydrated: boolean;
+  animationsEnabled: boolean | null;
+  systemPrefersReduced: boolean;
+  shouldReduceMotion: boolean;
   markTested: (id: string, mode: 'id' | 'match') => void;
   addWeakSpot: (id: string) => void;
   removeWeakSpot: (id: string) => boolean;
   resetProgress: () => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
+  setAnimationsEnabled: (enabled: boolean | null) => void;
+  toggleAnimations: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const [progress, setProgress] = useState<ProgressState>(() =>
-    createEmptyProgress(null)
+    createEmptyProgress(null, null)
   );
   const [effectiveTheme, setEffectiveTheme] = useState<ThemeMode>('light');
+  const [systemPrefersReduced, setSystemPrefersReduced] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+
+  const animationsEnabled = progress.animationsEnabled ?? null;
+  const shouldReduceMotion =
+    animationsEnabled === false
+      ? true
+      : animationsEnabled === true
+        ? false
+        : systemPrefersReduced;
 
   useEffect(() => {
     const loaded = loadProgressFromStorage();
@@ -45,17 +59,38 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     const resolved = resolveEffectiveTheme(loaded.theme);
     setEffectiveTheme(resolved);
     document.documentElement.setAttribute('data-theme', resolved);
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setSystemPrefersReduced(motionQuery.matches);
+    const initialReduced =
+      loaded.animationsEnabled === false
+        ? true
+        : loaded.animationsEnabled === true
+          ? false
+          : motionQuery.matches;
+    document.documentElement.setAttribute(
+      'data-motion',
+      initialReduced ? 'reduced' : 'full'
+    );
+
+    requestAnimationFrame(() => {
+      document.documentElement.classList.add('theme-ready');
+    });
     setHydrated(true);
 
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleMediaChange = () => {
+    const themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleThemeMedia = () => {
       setProgress((current) => {
         if (current.theme !== null) return current;
-        const nextTheme: ThemeMode = mediaQuery.matches ? 'dark' : 'light';
+        const nextTheme: ThemeMode = themeQuery.matches ? 'dark' : 'light';
         setEffectiveTheme(nextTheme);
         document.documentElement.setAttribute('data-theme', nextTheme);
         return current;
       });
+    };
+
+    const handleMotionMedia = (e: MediaQueryListEvent) => {
+      setSystemPrefersReduced(e.matches);
     };
 
     const handleStorage = (event: StorageEvent) => {
@@ -67,13 +102,23 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       document.documentElement.setAttribute('data-theme', nextTheme);
     };
 
-    mediaQuery.addEventListener('change', handleMediaChange);
+    themeQuery.addEventListener('change', handleThemeMedia);
+    motionQuery.addEventListener('change', handleMotionMedia);
     window.addEventListener('storage', handleStorage);
     return () => {
-      mediaQuery.removeEventListener('change', handleMediaChange);
+      themeQuery.removeEventListener('change', handleThemeMedia);
+      motionQuery.removeEventListener('change', handleMotionMedia);
       window.removeEventListener('storage', handleStorage);
     };
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    document.documentElement.setAttribute(
+      'data-motion',
+      shouldReduceMotion ? 'reduced' : 'full'
+    );
+  }, [hydrated, shouldReduceMotion]);
 
   const markTested = useCallback((id: string, mode: 'id' | 'match') => {
     setProgress((prev) => {
@@ -117,7 +162,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   const resetProgress = useCallback(() => {
     setProgress((prev) => {
-      const next = createEmptyProgress(prev.theme);
+      const next = createEmptyProgress(
+        prev.theme,
+        prev.animationsEnabled ?? null
+      );
       saveProgressToStorage(next);
       return next;
     });
@@ -140,28 +188,53 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     setTheme(effectiveTheme === 'dark' ? 'light' : 'dark');
   }, [effectiveTheme, setTheme]);
 
+  const setAnimationsEnabled = useCallback((enabled: boolean | null) => {
+    setProgress((prev) => {
+      const next: ProgressState = {
+        ...prev,
+        animationsEnabled: enabled,
+      };
+      saveProgressToStorage(next);
+      return next;
+    });
+  }, []);
+
+  const toggleAnimations = useCallback(() => {
+    setAnimationsEnabled(shouldReduceMotion ? true : false);
+  }, [shouldReduceMotion, setAnimationsEnabled]);
+
   const value = useMemo<AppContextValue>(
     () => ({
       progress,
       effectiveTheme,
       hydrated,
+      animationsEnabled,
+      systemPrefersReduced,
+      shouldReduceMotion,
       markTested,
       addWeakSpot,
       removeWeakSpot,
       resetProgress,
       setTheme,
       toggleTheme,
+      setAnimationsEnabled,
+      toggleAnimations,
     }),
     [
       progress,
       effectiveTheme,
       hydrated,
+      animationsEnabled,
+      systemPrefersReduced,
+      shouldReduceMotion,
       markTested,
       addWeakSpot,
       removeWeakSpot,
       resetProgress,
       setTheme,
       toggleTheme,
+      setAnimationsEnabled,
+      toggleAnimations,
     ]
   );
 

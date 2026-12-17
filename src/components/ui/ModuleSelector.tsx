@@ -4,6 +4,8 @@
 import React from 'react';
 import { MODULES, TOTAL_ITEM_COUNT } from '@/data/modules';
 import { isModuleSelected, type ModuleScope, toggleModuleInScope } from '@/lib/scope';
+import { ANIMATION_CONFIG } from '@/lib/animation';
+import { StaggerItem } from '@/components/ui/MotionPrimitives';
 
 export interface ModuleSelectorProps {
   scope: ModuleScope;
@@ -47,26 +49,27 @@ export function ModuleSelector({
           </span>
         </button>
 
-        {MODULES.map((mod) => {
+        {MODULES.map((mod, idx) => {
           const active = isModuleSelected(scope, mod.id);
           return (
-            <button
-              key={mod.id}
-              type="button"
-              onClick={() => onChange(toggleModuleInScope(scope, mod.id))}
-              aria-pressed={active}
-              className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-sm border text-[14px] font-medium transition-colors duration-150 ${
-                active
-                  ? 'bg-surface text-ink border-line shadow-card btn-primary-highlight'
-                  : 'bg-transparent text-ink-secondary border-transparent hover:text-ink'
-              }`}
-            >
-              <span className="font-mono text-[12px] text-accent">{mod.code}</span>
-              <span>{mod.shortTitle}</span>
-              <span className="font-mono text-[12px] text-ink-muted tabular">
-                {mod.items.length}
-              </span>
-            </button>
+            <StaggerItem key={mod.id} index={idx} step={ANIMATION_CONFIG.stagger.fast}>
+              <button
+                type="button"
+                onClick={() => onChange(toggleModuleInScope(scope, mod.id))}
+                aria-pressed={active}
+                className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-sm border text-[14px] font-medium transition-[background-color,color,border-color,transform] duration-150 ease-ink active:scale-[0.98] ${
+                  active
+                    ? 'bg-surface text-ink border-line shadow-card btn-primary-highlight'
+                    : 'bg-transparent text-ink-secondary border-transparent hover:text-ink'
+                }`}
+              >
+                <span className="font-mono text-[12px] text-accent">{mod.code}</span>
+                <span>{mod.shortTitle}</span>
+                <span className="font-mono text-[12px] text-ink-muted tabular">
+                  {mod.items.length}
+                </span>
+              </button>
+            </StaggerItem>
           );
         })}
       </div>

@@ -5,7 +5,14 @@ import React from 'react';
 import Link from 'next/link';
 import type { WrongMatchPair } from '@/types/quiz';
 import { Button, getButtonClasses } from '@/components/ui/Button';
-import { ArrowRightIcon } from '@/components/ui/Icons';
+import { ArrowRightIcon, SealIcon } from '@/components/ui/Icons';
+import {
+  CountUp,
+  PaperConfetti,
+  Stagger,
+  StaggerItem,
+  Stamp,
+} from '@/components/ui/MotionPrimitives';
 
 export interface MatchingSummaryProps {
   setIndex: number;
@@ -33,30 +40,38 @@ export function MatchingSummary({
   const isLast = setIndex + 1 >= totalSets;
 
   return (
-    <div className="mt-6 bg-surface border border-line rounded-lg p-5 sm:p-6 shadow-card view-enter">
-      <h2 className="text-[20px] leading-[1.3] font-medium text-ink m-0">
-        {isLast
-          ? 'All sets complete'
-          : `Set ${setIndex + 1} of ${totalSets} complete`}
-      </h2>
+    <div className="relative overflow-hidden mt-6 bg-surface border border-line rounded-lg p-5 sm:p-6 shadow-card view-enter">
+      <PaperConfetti />
+
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <h2 className="text-[20px] leading-[1.3] font-medium text-ink m-0">
+          {isLast
+            ? 'All sets complete'
+            : `Set ${setIndex + 1} of ${totalSets} complete`}
+        </h2>
+        <Stamp className="gap-1.5 px-2.5 py-1 rounded-sm border border-accent-border bg-accent-soft text-accent font-mono text-[11px] uppercase tracking-wider">
+          <SealIcon className="w-3.5 h-3.5 shrink-0" />
+          <span>Set sealed</span>
+        </Stamp>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 border-y border-line my-4 mb-5">
         <div className="py-4">
           <div className="text-[13px] leading-5 text-ink-muted">Set score</div>
           <div className="text-[28px] leading-[1.1] font-medium tabular mt-1 text-ink">
-            {setSize}/{setSize} ({cleanMatches} clean)
+            {setSize}/{setSize} (<CountUp value={cleanMatches} /> clean)
           </div>
         </div>
         <div className="py-4 border-t border-line sm:border-t-0 sm:border-l sm:pl-5">
           <div className="text-[13px] leading-5 text-ink-muted">Mistakes</div>
           <div className="text-[28px] leading-[1.1] font-medium tabular mt-1 text-ink">
-            {setMistakes}
+            <CountUp value={setMistakes} />
           </div>
         </div>
         <div className="py-4 border-t border-line sm:border-t-0 sm:border-l sm:pl-5">
           <div className="text-[13px] leading-5 text-ink-muted">Session total</div>
           <div className="text-[28px] leading-[1.1] font-medium tabular mt-1 text-ink">
-            {totalMatches}/{totalItems}
+            <CountUp value={totalMatches} />/{totalItems}
           </div>
         </div>
       </div>
@@ -74,7 +89,7 @@ export function MatchingSummary({
       </div>
 
       {wrongPairs.length === 0 ? (
-        <div className="p-4 sm:px-5 rounded-md border border-good-border bg-good-bg">
+        <div className="p-4 sm:px-5 rounded-md border border-good-border bg-good-bg animate-pulse-good">
           <div className="text-[15px] font-medium text-good mb-1">
             Flawless set
           </div>
@@ -87,25 +102,27 @@ export function MatchingSummary({
           <h3 className="text-[16px] leading-[1.35] font-medium text-ink m-0">
             Wrong attempts in this set ({wrongPairs.length})
           </h3>
-          <div className="flex flex-col mt-3 border-t border-line">
+          <Stagger className="flex flex-col mt-3 border-t border-line">
             {wrongPairs.map((w, idx) => (
-              <div
+              <StaggerItem
                 key={`${w.guessedCard.id}-${w.targetSlot.id}-${idx}`}
-                className="py-4 border-b border-line flex flex-col gap-1"
+                index={idx}
               >
-                <div className="text-ink">
-                  <span className="text-ink-muted">You placed: </span>
-                  {w.guessedCard.matchLeft}
+                <div className="py-4 border-b border-line flex flex-col gap-1">
+                  <div className="text-ink">
+                    <span className="text-ink-muted">You placed: </span>
+                    {w.guessedCard.matchLeft}
+                  </div>
+                  <div className="text-[13px] leading-5 text-ink-muted">
+                    Onto: {w.targetSlot.matchRight}
+                  </div>
+                  <div className="text-[13px] leading-5 text-good font-medium">
+                    Correct match: {w.targetSlot.matchLeft}
+                  </div>
                 </div>
-                <div className="text-[13px] leading-5 text-ink-muted">
-                  Onto: {w.targetSlot.matchRight}
-                </div>
-                <div className="text-[13px] leading-5 text-good font-medium">
-                  Correct match: {w.targetSlot.matchLeft}
-                </div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
       )}
     </div>

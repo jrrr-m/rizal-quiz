@@ -102,6 +102,7 @@ test('splitIntoSets produces balanced sets of 8 to 10 items', () => {
 test('migrateStoredProgress preserves v1 and v2 progress and unknown IDs', () => {
   const migrated = migrateStoredProgress(
     {
+      animationsEnabled: false,
       idTested: ['M1-01', 'FUTURE-01'],
       matchTested: ['M2-01'],
       weakSpots: ['M3-01'],
@@ -113,6 +114,7 @@ test('migrateStoredProgress preserves v1 and v2 progress and unknown IDs', () =>
 
   assert.equal(migrated.version, 2);
   assert.equal(migrated.theme, 'dark');
+  assert.equal(migrated.animationsEnabled, false);
   assert.deepEqual(migrated.idTested, ['M1-01', 'FUTURE-01']);
   assert.deepEqual(migrated.matchTested, ['M2-01']);
   assert.deepEqual(migrated.weakSpots, ['M3-01']);

@@ -101,7 +101,10 @@ export function MoonIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
   );
 }
 
-export function CheckIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
+export function CheckIcon({
+  className = 'w-4 h-4 shrink-0',
+  animated = false,
+}: IconProps & { animated?: boolean }) {
   return (
     <svg
       className={className}
@@ -113,7 +116,15 @@ export function CheckIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M20 6 9 17l-5-5" />
+      <path
+        d="M20 6 9 17l-5-5"
+        style={
+          animated
+            ? { strokeDasharray: 28, strokeDashoffset: 28 }
+            : undefined
+        }
+        className={animated ? 'animate-check-draw' : undefined}
+      />
     </svg>
   );
 }
@@ -190,6 +201,41 @@ export function XIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
     >
       <path d="M18 6 6 18" />
       <path d="m6 6 12 12" />
+    </svg>
+  );
+}
+
+export function SealIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="10" r="6" />
+      <path d="M9 15.2 7 22l5-2.5L17 22l-2-6.8" />
+    </svg>
+  );
+}
+
+export function SparklesIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
     </svg>
   );
 }

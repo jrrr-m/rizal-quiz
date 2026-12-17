@@ -7,6 +7,7 @@ export const LEGACY_STORAGE_KEY = 'rizal_socs005_m1_m3_v1';
 
 interface RawProgressShape {
   theme?: unknown;
+  animationsEnabled?: unknown;
   idTested?: unknown;
   matchTested?: unknown;
   weakSpots?: unknown;
@@ -66,10 +67,14 @@ export function buildByModuleIndex(
   return byModule;
 }
 
-export function createEmptyProgress(theme: ThemeMode | null = null): ProgressState {
+export function createEmptyProgress(
+  theme: ThemeMode | null = null,
+  animationsEnabled: boolean | null = null
+): ProgressState {
   return {
     version: 2,
     theme,
+    animationsEnabled,
     idTested: [],
     matchTested: [],
     weakSpots: [],
@@ -95,6 +100,11 @@ export function migrateStoredProgress(
     theme = v1Obj.theme;
   }
 
+  let animationsEnabled: boolean | null = null;
+  if (typeof v2Obj.animationsEnabled === 'boolean') {
+    animationsEnabled = v2Obj.animationsEnabled;
+  }
+
   const rawId = Array.isArray(v2Obj.idTested) ? v2Obj.idTested : v1Obj.idTested;
   const rawMatch = Array.isArray(v2Obj.matchTested) ? v2Obj.matchTested : v1Obj.matchTested;
   const rawWeak = Array.isArray(v2Obj.weakSpots) ? v2Obj.weakSpots : v1Obj.weakSpots;
@@ -106,6 +116,7 @@ export function migrateStoredProgress(
   return {
     version: 2,
     theme,
+    animationsEnabled,
     idTested,
     matchTested,
     weakSpots,

@@ -5,7 +5,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'md' | 'sm';
 
 const BASE_CLASSES =
-  'inline-flex items-center justify-center gap-2 rounded-sm border font-medium no-underline transition-[background-color,border-color,color,transform,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 select-none';
+  'inline-flex items-center justify-center gap-2 rounded-sm border font-medium no-underline transition-[background-color,border-color,color,transform,opacity,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100 select-none';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:

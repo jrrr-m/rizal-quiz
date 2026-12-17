@@ -1,9 +1,10 @@
-// Root App Router layout loading editorial typography, flash-free theme init script, and shared providers.
+// Root App Router layout loading editorial typography, flash-free theme/motion init script, and MotionProvider.
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, Instrument_Sans, Newsreader } from 'next/font/google';
 import React from 'react';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { AppProviders } from '@/components/layout/AppProviders';
+import { MotionProvider, PageTransition } from '@/components/ui/MotionPrimitives';
 import { getModuleRangeLabel } from '@/data/modules';
 import './globals.css';
 
@@ -40,7 +41,7 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var v2=JSON.parse(localStorage.getItem('rizal_socs005_m1_m3_v2')||'null');var v1=JSON.parse(localStorage.getItem('rizal_socs005_m1_m3_v1')||'null');var t=(v2&&v2.theme)||(v1&&v1.theme);if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var v2=JSON.parse(localStorage.getItem('rizal_socs005_m1_m3_v2')||'null');var v1=JSON.parse(localStorage.getItem('rizal_socs005_m1_m3_v1')||'null');var t=(v2&&v2.theme)||(v1&&v1.theme);if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var anim=v2&&typeof v2.animationsEnabled==='boolean'?v2.animationsEnabled:null;var red=anim===false?true:anim===true?false:window.matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.setAttribute('data-motion',red?'reduced':'full');}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-motion','full');}})();`;
 
 export default function RootLayout({
   children,
@@ -58,10 +59,12 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-bg text-ink font-sans antialiased">
         <AppProviders>
-          <AppHeader />
-          <main className="mx-auto w-full max-w-[1240px] pt-6 sm:pt-8 safe-px safe-pb">
-            {children}
-          </main>
+          <MotionProvider>
+            <AppHeader />
+            <main className="mx-auto w-full max-w-[1240px] pt-6 sm:pt-8 safe-px safe-pb">
+              <PageTransition>{children}</PageTransition>
+            </main>
+          </MotionProvider>
         </AppProviders>
       </body>
     </html>

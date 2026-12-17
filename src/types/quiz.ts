@@ -39,6 +39,7 @@ export interface ModuleProgressSlice {
 export interface ProgressState {
   version: 2;
   theme: ThemeMode | null;
+  animationsEnabled?: boolean | null;
   idTested: string[];
   matchTested: string[];
   weakSpots: string[];
