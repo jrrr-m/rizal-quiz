@@ -6,13 +6,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { TOTAL_ITEM_COUNT } from '@/data/modules';
 import { useProgress } from '@/hooks/useProgress';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useTheme } from '@/hooks/useTheme';
 import { computeCoverageSummary } from '@/lib/progress';
 import {
   BookOpenIcon,
   MoonIcon,
-  SparklesIcon,
   SunIcon,
 } from '@/components/ui/Icons';
 
@@ -20,7 +18,6 @@ export function AppHeader() {
   const pathname = usePathname();
   const { progress, hydrated } = useProgress();
   const { theme, toggleTheme } = useTheme();
-  const { shouldReduceMotion, toggleAnimations } = useReducedMotion();
 
   const summary = computeCoverageSummary(progress);
   const testedCount = hydrated ? summary.anyTestedCount : 0;
@@ -85,27 +82,6 @@ export function AppHeader() {
               {testedCount}/{TOTAL_ITEM_COUNT}
             </span>
           </Link>
-
-          <button
-            type="button"
-            onClick={toggleAnimations}
-            aria-pressed={!shouldReduceMotion}
-            title={
-              shouldReduceMotion
-                ? 'Animations reduced — click to enable'
-                : 'Animations enabled — click to reduce'
-            }
-            className={navLinkClass(false)}
-          >
-            <SparklesIcon
-              className={`w-4 h-4 shrink-0 transition-opacity duration-200 ${
-                shouldReduceMotion ? 'opacity-45' : 'opacity-100 text-accent'
-              }`}
-            />
-            <span className="hidden sm:inline">
-              {shouldReduceMotion ? 'Motion off' : 'Motion on'}
-            </span>
-          </button>
 
           <button
             type="button"
